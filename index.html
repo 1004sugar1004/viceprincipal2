@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026, 새로운 시작 - 이수미 교감선생님께</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+    <!-- html2canvas -->
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Nanum Myeongjo', serif;
+        }
+
+        #app {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url('https://i.imgur.com/ccQbw2H.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            color: white;
+        }
+
+        /* Animations */
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+        @keyframes swing {
+            0%, 100% { transform: translateX(-50%) rotate(-3deg); }
+            50% { transform: translateX(-50%) rotate(3deg); }
+        }
+        @keyframes sparkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.8); }
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Snowflake */
+        .snowflake {
+            position: fixed;
+            top: -20px;
+            color: white;
+            opacity: 0.8;
+            pointer-events: none;
+            z-index: 1;
+            text-shadow: 0 0 5px rgba(255,255,255,0.8);
+        }
+
+        /* Controls */
+        #music-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            backdrop-filter: blur(5px);
+            font-size: 1.2rem;
+        }
+        #music-btn.playing {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        #gallery-btn {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            z-index: 90;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: white;
+            border-radius: 50px;
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            display: none; /* Hidden initially */
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            font-family: 'Nanum Myeongjo', serif;
+        }
+
+        /* Main Content */
+        #main-container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 0 10px;
+            box-sizing: border-box;
+            transition: filter 0.5s ease;
+        }
+        #main-container.blurred {
+            filter: blur(5px);
+        }
+
+        .header-text {
+            flex-shrink: 0;
+            margin-bottom: 0;
+            text-align: center;
+            z-index: 40;
+            margin-top: 20px;
+        }
+        .header-text h1 {
+            font-size: clamp(1.8em, 4vw, 2.5em);
+            font-weight: 700;
+            color: #f3f4f6;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+            margin: 0 0 10px 0;
+            letter-spacing: 2px;
+        }
+        .header-text p {
+            font-size: clamp(0.9em, 2vw, 1.1em);
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+            margin: 0;
+            font-weight: 400;
+        }
+
+        /* Ornaments Area */
+        #ornaments-area {
+            position: relative;
+            height: 80vh;
+            aspect-ratio: 0.7;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            margin-top: -1vh;
+        }
+
+        .ornament {
+            position: absolute;
+            width: clamp(55px, 9vh, 80px);
+            height: clamp(55px, 9vh, 80px);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: translateX(-50%);
+            z-index: 30;
+            /* Animation set via JS for delay */
+        }
+        .ornament.hidden {
+            display: none;
+        }
+
+        /* Gift Box CSS inside Ornament */
+        .gift-box {
+            position: relative; width: 50%; height: 45%; display: flex; flex-direction: column;
+            align-items: center; justify-content: flex-end; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3));
+        }
+        .gift-lid {
+            position: absolute; top: 10%; width: 110%; height: 25%; border-radius: 4px; z-index: 3;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .gift-ribbon-top {
+            position: absolute; top: -15%; width: 40%; height: 25%; display: flex; justify-content: center; z-index: 4;
+        }
+        .ribbon-loop-left { width: 50%; height: 100%; background: #ffeb3b; border-radius: 50% 0 0 50%; transform: rotate(-10deg); }
+        .ribbon-loop-right { width: 50%; height: 100%; background: #ffeb3b; border-radius: 0 50% 50% 0; transform: rotate(10deg); }
+        .ribbon-center { position: absolute; top: 20%; width: 20%; height: 80%; background: #fdd835; border-radius: 2px; }
+        .gift-body {
+            width: 100%; height: 75%; border-radius: 0 0 4px 4px; position: relative;
+            box-shadow: inset 0 -5px 10px rgba(0,0,0,0.1);
+        }
+        .ribbon-vertical { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 20%; height: 100%; background: #ffeb3b; }
+
+        /* Light effects */
+        .light {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 0 8px #fff;
+            z-index: 20;
+            opacity: 0.8;
+        }
+
+        /* Modals */
+        #modal-overlay, #gallery-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            display: none; /* Flex when active */
+            justify-content: center; align-items: center;
+            z-index: 100; padding: 20px; box-sizing: border-box;
+        }
+        #gallery-overlay {
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 200;
+        }
+
+        /* Message Modal Content */
+        .modal-content {
+            position: relative; background: #fffcf5; padding: 40px 30px; border-radius: 4px;
+            max-width: 500px; width: 100%; text-align: center; color: #1a1a1a;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: slideIn 0.5s ease; border: 1px solid #dcdcdc;
+            box-sizing: border-box;
+        }
+        .modal-icon { fontSize: 2em; margin-bottom: 15px; color: #b8860b; }
+        .modal-title {
+            font-size: 1.4em; fontWeight: 700; margin-bottom: 25px; color: #1a1a1a;
+            border-bottom: 1px solid #eee; padding-bottom: 15px; margin-top: 0;
+        }
+        .modal-text {
+            font-size: 1.15em; line-height: 1.8; margin-bottom: 30px; color: #374151;
+            white-space: pre-line; text-align: left; word-break: keep-all; padding: 10px;
+        }
+        .modal-btn {
+            background: #1a1a1a; color: white; border: none; padding: 12px 30px; border-radius: 0;
+            font-size: 1em; cursor: pointer; transition: all 0.2s ease; font-family: 'Nanum Myeongjo', serif;
+        }
+
+        /* Gallery Content */
+        .gallery-content {
+            background: #fff; padding: 30px; border-radius: 4px; width: 100%; max-width: 600px;
+            max-height: 80vh; overflow-y: auto; display: flex; flex-direction: column; align-items: center;
+            box-sizing: border-box;
+        }
+        .gallery-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 15px; width: 100%;
+        }
+        .gallery-item {
+            background: #f3f4f6; padding: 20px; cursor: pointer; text-align: center; border: 1px solid #e5e7eb;
+            transition: all 0.2s; font-family: 'Nanum Myeongjo', serif;
+        }
+        .gallery-item:hover { background: #e5e7eb; }
+        
+        /* Gallery Detail View */
+        .gallery-detail-container {
+            display: flex; flex-direction: column; align-items: center; width: 100%;
+        }
+        #letter-card {
+            background: #fffcf5; padding: 50px; max-width: 450px; width: 100%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5); position: relative; border: 1px solid #dcdcdc;
+            box-sizing: border-box;
+        }
+        .card-icon { position: absolute; top: 20px; right: 20px; font-size: 1.5em; opacity: 0.5; }
+        .card-title {
+            color: #1a1a1a; margin-bottom: 30px; border-bottom: 1px solid #1a1a1a;
+            padding-bottom: 15px; text-align: center; font-family: 'Nanum Myeongjo', serif;
+            font-size: 1.5em; margin-top: 0;
+        }
+        .card-text {
+            white-space: pre-line; line-height: 2; color: #374151; font-size: 1.1em;
+            font-family: 'Nanum Myeongjo', serif; text-align: justify;
+        }
+        .card-footer {
+            margin-top: 40px; text-align: right; color: #6b7280; font-size: 0.9em; font-style: italic;
+        }
+        .action-btns { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-dark { padding: 12px 25px; border: none; background: #1a1a1a; color: white; cursor: pointer; font-family: 'Nanum Myeongjo', serif; }
+        .btn-outline { padding: 12px 25px; border: 1px solid #fff; background: transparent; color: white; cursor: pointer; font-family: 'Nanum Myeongjo', serif; }
+
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <audio id="bgm" loop preload="auto" autoplay src="https://ik.imagekit.io/foefnjeua/jazz-christmas-432315.mp3"></audio>
+
+    <div id="snowflakes-container"></div>
+    <div id="lights-container"></div>
+
+    <button id="music-btn" onclick="toggleMusic()">🔇</button>
+    <button id="gallery-btn" onclick="openGallery()">💌 편지함 열기</button>
+
+    <div id="main-container">
+        <div class="header-text">
+            <h1>2026, 새로운 시작</h1>
+            <p>오너먼트를 눌러 <span id="user-name-display">이수미 교감선생님</span>께 드리는 마음을 확인하세요</p>
+        </div>
+
+        <div id="ornaments-area">
+            <!-- Ornaments will be injected here via JS -->
+        </div>
+    </div>
+
+    <!-- Message Modal -->
+    <div id="modal-overlay" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-icon">🎍</div>
+            <h2 class="modal-title" id="modal-title">To. 이수미 교감선생님</h2>
+            <div class="modal-text" id="modal-text"></div>
+            <button class="modal-btn" onclick="closeModal()">마음에 새기겠습니다 🙏</button>
+        </div>
+    </div>
+
+    <!-- Gallery Overlay -->
+    <div id="gallery-overlay">
+        <!-- Gallery Grid View -->
+        <div id="gallery-grid-view" class="gallery-content">
+            <h2 style="margin-bottom: 20px; color: #1a1a1a; font-family: 'Nanum Myeongjo', serif;">이수미 교감선생님의 서재</h2>
+            <div class="gallery-grid" id="gallery-grid">
+                <!-- Grid items injected JS -->
+            </div>
+            <button class="modal-btn" style="background: white; color: #1a1a1a; border: 1px solid #d1d5db; margin-top: 25px;" onclick="closeGallery()">닫기</button>
+        </div>
+
+        <!-- Gallery Detail View -->
+        <div id="gallery-detail-view" class="gallery-detail-container" style="display: none;">
+            <div id="letter-card">
+                <div class="card-icon">🎍</div>
+                <h3 class="card-title">To. 이수미 교감선생님</h3>
+                <div class="card-text" id="detail-text"></div>
+                <div class="card-footer">2025년 겨울, 교감선생님을 존경하는 마음을 담아</div>
+            </div>
+            <div class="action-btns">
+                <button class="btn-dark" onclick="saveImage()">이미지로 저장 📸</button>
+                <button class="btn-outline" onclick="showGalleryGrid()">목록으로</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- Data & State ---
+    const userName = '이수미 교감선생님';
+    const principalMessages = [
+        `이수미 교감선생님, 9월에 부임하셔서 한창 학기 중이라 정신없고 바쁘셨을 텐데, 힘든 내색 없이 학교를 잘 이끌어주셔서 진심으로 감사합니다. \n교감선생님의 그 헌신 덕분에 저희가 흔들림 없이 한 해를 마무리할 수 있었습니다. 🍂`,
+        
+        `이수미 교감선생님, 증평초등학교에 오신 것을 다시 한번 환영합니다. \n낯선 환경에 적응하실 틈도 없이 바쁜 일정들을 소화하시느라 정말 고생 많으셨습니다. \n교감선생님께서 와주신 덕분에 학교에 든든한 중심이 생겼습니다. 감사합니다. 🌻`,
+        
+        `이수미 교감선생님, 9월의 만남이 엊그제 같은데 벌써 한 해를 마무리하네요. \n짧은 시간이었지만 교감선생님의 따뜻한 리더십은 저희에게 큰 힘이 되었습니다. \n새해에는 더욱 건강하시고, 가정과 학교 모두에 행복한 일만 가득하시길 기도합니다. 🌸`,
+        
+        `이수미 교감선생님, 늘 온화한 미소로 저희를 대해주셔서 감사합니다. \n학기 중간에 오셔서 여러모로 신경 쓰실 일이 많으셨을 텐데, 든든하게 버팀목이 되어주셔서 마음 깊이 감사드려요. \n2026년에는 더 웃을 일 많은 한 해가 되셨으면 좋겠습니다. ☕`,
+        
+        `이수미 교감선생님, 증평초의 가족이 되어주셔서 정말 기쁩니다. \n가장 바쁜 시기에 오셔서 고군분투하시는 모습에 늘 감사한 마음뿐이었습니다. \n내년에도 교감선생님의 건강을 최우선으로 챙기시며, 활기차게 학교를 이끌어주시길 응원합니다. 🌅`,
+        
+        `이수미 교감선생님, 올가을 저희에게 와주신 건 큰 행운이었습니다. \n보이지 않는 곳에서 애써주신 덕분에 학교가 평안할 수 있었습니다. \n2026년 새해에는 교감선생님께서 뜻하시는 모든 일들이 술술 풀리는 복된 한 해가 되기를 소망합니다. ✨`,
+        
+        `이수미 교감선생님, 늦가을의 바쁜 일정 속에서도 중심을 잡아주셔서 감사합니다. \n교감선생님의 격려 한마디 한마디가 지친 저희에게는 큰 위로이자 힘이었습니다. \n새해에도 증평초에서 함께 행복한 추억 많이 만들어갔으면 합니다. 🌿`,
+        
+        `이수미 교감선생님, 증평초에 오셔서 정말 감사합니다. \n짧은 기간 보여주신 열정과 배려에 깊이 감동했습니다. \n내년에는 더욱 힘내셔서 멋진 리더십 펼치시길 바라며, 늘 건강하시길 기원합니다. 🦋`,
+        
+        `이수미 교감선생님, 교감선생님이 오시고 학교 분위기가 한층 더 따뜻해진 것 같습니다. \n9월부터 쉼 없이 달려오시느라 고생 많으셨어요. \n2026년은 교감선생님께 힐링과 기쁨이 가득한 선물 같은 한 해가 되길 바랍니다. 🎁`,
+        
+        `이수미 교감선생님, 바쁜 와중에도 항상 귀 기울여주시고 공감해 주셔서 감사합니다. \n증평초에서의 첫 겨울, 따뜻하게 보내시고 다가오는 새해에는 호랑이 기운처럼 힘찬 에너지로 비상하시길 응원합니다! 파이팅! 🐯`,
+        
+        `이수미 교감선생님, 2025년 2학기는 교감선생님 덕분에 무사히 마칠 수 있었습니다. \n저희에게 힘이 되어주셔서 감사합니다. \n내년에도 변함없이 저희 곁에서 지혜로운 조언과 따뜻한 격려 부탁드립니다. 늘 존경합니다. 🛤️`,
+        
+        `이수미 교감선생님, 메리 크리스마스! 그리고 새해 복 많이 받으세요. \n올해 증평초에 와주셔서 정말 감사합니다. \n2026년, 교감선생님과 함께 만들어갈 증평초의 내일이 무척 기대됩니다. 사랑합니다! ❤️`
+    ];
+
+    const ornamentStyles = [
+        { color: 'rgba(255, 215, 0, 0.4)', glow: '#FFD700' },
+        { color: 'rgba(224, 255, 255, 0.4)', glow: '#E0FFFF' },
+        { color: 'rgba(255, 105, 180, 0.4)', glow: '#FF69B4' },
+        { color: 'rgba(127, 255, 212, 0.4)', glow: '#7FFFD4' },
+        { color: 'rgba(255, 165, 0, 0.4)', glow: '#FFA500' },
+        { color: 'rgba(221, 160, 221, 0.4)', glow: '#DDA0DD' },
+        { color: 'rgba(135, 206, 235, 0.4)', glow: '#87CEEB' },
+        { color: 'rgba(240, 128, 128, 0.4)', glow: '#F08080' },
+        { color: 'rgba(152, 251, 152, 0.4)', glow: '#98FB98' },
+        { color: 'rgba(216, 191, 216, 0.4)', glow: '#D8BFD8' },
+        { color: 'rgba(255, 218, 185, 0.4)', glow: '#FFDAB9' },
+        { color: 'rgba(240, 230, 140, 0.4)', glow: '#F0E68C' }
+    ];
+
+    const giftBoxColors = [
+        '#e74c3c', '#2ecc71', '#f1c40f', '#e67e22', 
+        '#3498db', '#9b59b6', '#ff7979', '#1abc9c',
+        '#ff6b81', '#16a085', '#2980b9', '#d63031'
+    ];
+
+    const ornamentPositions = [
+        { top: '16%', left: '50%' },
+        { top: '24%', left: '42%' },
+        { top: '26%', left: '58%' },
+        { top: '34%', left: '35%' },
+        { top: '36%', left: '65%' },
+        { top: '40%', left: '50%' },
+        { top: '48%', left: '28%' },
+        { top: '50%', left: '72%' },
+        { top: '54%', left: '40%' },
+        { top: '56%', left: '60%' },
+        { top: '64%', left: '32%' },
+        { top: '66%', left: '68%' }
+    ];
+
+    let clickedOrnaments = new Set();
+    let currentOrnamentIndex = null;
+
+    // --- DOM Elements ---
+    const bgm = document.getElementById('bgm');
+    const musicBtn = document.getElementById('music-btn');
+    const galleryBtn = document.getElementById('gallery-btn');
+    const ornamentsArea = document.getElementById('ornaments-area');
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalText = document.getElementById('modal-text');
+    const mainContainer = document.getElementById('main-container');
+    const galleryOverlay = document.getElementById('gallery-overlay');
+    const galleryGrid = document.getElementById('gallery-grid');
+    const galleryGridView = document.getElementById('gallery-grid-view');
+    const galleryDetailView = document.getElementById('gallery-detail-view');
+    const detailText = document.getElementById('detail-text');
+    const letterCard = document.getElementById('letter-card');
+
+    // --- Initialization ---
+    function init() {
+        createSnowflakes();
+        createLights();
+        renderOrnaments();
+
+        // 음악 자동 재생 시도
+        bgm.play().then(() => {
+            musicBtn.classList.add('playing');
+            musicBtn.textContent = '🔊';
+        }).catch(e => {
+            console.log("브라우저 정책으로 인해 자동 재생이 차단되었습니다.", e);
+        });
+    }
+
+    // Snowflakes Generation
+    function createSnowflakes() {
+        const container = document.getElementById('snowflakes-container');
+        for(let i=0; i<50; i++) {
+            const el = document.createElement('div');
+            el.className = 'snowflake';
+            el.textContent = '❄';
+            const left = Math.random() * 100;
+            const size = Math.random() * 15 + 10;
+            const duration = Math.random() * 10 + 15;
+            const delay = Math.random() * 5;
+            el.style.left = `${left}%`;
+            el.style.fontSize = `${size}px`;
+            el.style.animation = `fall ${duration}s linear infinite`;
+            el.style.animationDelay = `${delay}s`;
+            container.appendChild(el);
+        }
+    }
+
+    // Lights Generation
+    function createLights() {
+        const container = document.getElementById('lights-container');
+        for(let i=0; i<40; i++) {
+            const el = document.createElement('div');
+            el.className = 'light';
+            const top = 15 + Math.random() * 65;
+            const widthSpread = (top - 10) * 0.7;
+            const left = 50 + (Math.random() * widthSpread - widthSpread/2);
+            el.style.left = `${left}%`;
+            el.style.top = `${top}%`;
+            el.style.animation = `sparkle ${1.5 + Math.random()}s ease-in-out infinite ${Math.random()}s`;
+            container.appendChild(el);
+        }
+    }
+
+    // Render Ornaments
+    function renderOrnaments() {
+        ornamentsArea.innerHTML = ''; // Clear existing
+        ornamentPositions.forEach((pos, index) => {
+            if (clickedOrnaments.has(index)) return; // Don't render clicked ones
+
+            const style = ornamentStyles[index];
+            const boxColor = giftBoxColors[index % giftBoxColors.length];
+            
+            const el = document.createElement('div');
+            el.className = 'ornament';
+            el.style.top = pos.top;
+            el.style.left = pos.left;
+            el.style.animation = `swing 4s ease-in-out infinite ${index * 0.3}s`;
+            el.onclick = () => handleOrnamentClick(index);
+
+            // Ornament HTML structure
+            el.innerHTML = `
+                <div style="width: 100%; height: 100%; border-radius: 50%;
+                    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 0%, ${style.color} 40%, rgba(0,0,0,0.4) 100%);
+                    box-shadow: 0 0 15px ${style.glow}; position: absolute; top:0; left:0;"></div>
+                <div style="position: absolute; top: -15%; width: 10%; height: 20%; background: #b8860b; z-index: -1;"></div>
+                <div style="position: absolute; width: 60%; height: 60%; display: flex; justify-content: center; align-items: center;">
+                    <div class="gift-box">
+                        <div class="gift-lid" style="background: linear-gradient(to right, ${boxColor}, white 50%, ${boxColor})"></div>
+                        <div class="gift-ribbon-top">
+                            <div class="ribbon-loop-left"></div>
+                            <div class="ribbon-loop-right"></div>
+                            <div class="ribbon-center"></div>
+                        </div>
+                        <div class="gift-body" style="background: ${boxColor}">
+                            <div class="ribbon-vertical"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            ornamentsArea.appendChild(el);
+        });
+    }
+
+    // --- Event Handlers ---
+
+    function toggleMusic() {
+        if (bgm.paused) {
+            bgm.play().then(() => {
+                musicBtn.classList.add('playing');
+                musicBtn.textContent = '🔊';
+            }).catch(e => console.log("Play error", e));
+        } else {
+            bgm.pause();
+            musicBtn.classList.remove('playing');
+            musicBtn.textContent = '🔇';
+        }
+    }
+
+    function handleOrnamentClick(index) {
+        currentOrnamentIndex = index;
+        clickedOrnaments.add(index);
+        
+        // Show Modal
+        modalText.textContent = principalMessages[index];
+        modalOverlay.style.display = 'flex';
+        
+        // Update Gallery Button Visibility
+        if (clickedOrnaments.size > 0) {
+            galleryBtn.style.display = 'flex';
+        }
+
+        // Re-render ornaments (to hide clicked one)
+        renderOrnaments();
+    }
+
+    function closeModal() {
+        modalOverlay.style.display = 'none';
+        currentOrnamentIndex = null;
+    }
+
+    function openGallery() {
+        mainContainer.classList.add('blurred');
+        galleryOverlay.style.display = 'flex';
+        renderGalleryGrid();
+        showGalleryGrid(); // Default to grid view
+    }
+
+    function closeGallery() {
+        mainContainer.classList.remove('blurred');
+        galleryOverlay.style.display = 'none';
+    }
+
+    function renderGalleryGrid() {
+        galleryGrid.innerHTML = '';
+        const clickedArray = Array.from(clickedOrnaments).sort((a,b) => a - b);
+        
+        clickedArray.forEach(index => {
+            const item = document.createElement('div');
+            item.className = 'gallery-item';
+            item.innerHTML = `
+                <div style="font-size: 1.5em; margin-bottom: 5px;">📜</div>
+                <span style="font-size: 0.9em; color: #4b5563;">${index + 1}번째 지혜</span>
+            `;
+            item.onclick = () => showDetailView(index);
+            galleryGrid.appendChild(item);
+        });
+    }
+
+    function showGalleryGrid() {
+        galleryGridView.style.display = 'flex';
+        galleryDetailView.style.display = 'none';
+    }
+
+    function showDetailView(index) {
+        detailText.textContent = principalMessages[index];
+        galleryGridView.style.display = 'none';
+        galleryDetailView.style.display = 'flex';
+    }
+
+    function saveImage() {
+        html2canvas(letterCard, {
+            scale: 2,
+            backgroundColor: null,
+            logging: false,
+            useCORS: true
+        }).then(canvas => {
+            const image = canvas.toDataURL("image/png");
+            const link = document.createElement("a");
+            link.href = image;
+            link.download = `Letter_for_${userName}.png`;
+            link.click();
+        }).catch(err => {
+            console.error("Save failed", err);
+            alert("이미지 저장 중 오류가 발생했습니다.");
+        });
+    }
+
+    // Start
+    init();
+
+</script>
+
+</body>
+</html>
